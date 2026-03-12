@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Flipkart Sentiment AI</title>
+    <style>
+        body {
+            background: linear-gradient(45deg, #0f172a, #1e293b);
+            font-family: 'Segoe UI', sans-serif;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 30px;
+            width: 400px;
+            text-align: center;
+            box-shadow: 0 8px 32px 0 rgba(0,0,0,0.5);
+        }
+        textarea {
+            width: 100%;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid #334155;
+            border-radius: 15px;
+            color: white;
+            padding: 15px;
+            margin: 20px 0;
+            resize: none;
+        }
+        button {
+            background: #2874f0;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        button:hover { background: #1a5dc2; transform: scale(1.05); }
+        #result {
+            margin-top: 25px;
+            font-size: 1.2rem;
+            display: none;
+        }
+        .score-bar {
+            height: 5px;
+            background: #334155;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+        #fill { height: 100%; background: #2874f0; width: 0%; transition: 1s; }
+    </style>
+</head>
+<body>
+
+<div class="glass-card">
+    <h2>Sentify AI</h2>
+    <p style="color: #94a3b8;">Flipkart Review Decoder</p>
+    
+    <textarea id="input" rows="4" placeholder="Type customer review..."></textarea>
+    <br>
+    <button onclick="sendData()">Analyze Sentiment</button>
+
+    <div id="result">
+        <div id="label"></div>
+        <div style="font-size: 0.8rem; margin-top: 5px;" id="conf"></div>
+        <div class="score-bar"><div id="fill"></div></div>
+    </div>
+</div>
+
+<script>
+    async function sendData() {
+        const review = document.getElementById('input').value;
+        if(!review) return;
+
+        const response = await fetch('http://127.0.0.1:8000/analyze', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({review: review})
+        });
+
+        const data = await response.json();
+        
+        const resDiv = document.getElementById('result');
+        const fill = document.getElementById('fill');
+        
+        resDiv.style.display = 'block';
+        document.getElementById('label').innerText = "Result: " + data.sentiment;
+        document.getElementById('conf').innerText = "Confidence: " + data.confidence + "%";
+        
+        // Visual polish
+        fill.style.width = data.confidence + "%";
+        document.getElementById('label').style.color = 
+            data.sentiment === 'Positive' ? '#4ade80' : 
+            data.sentiment === 'Negative' ? '#f87171' : '#fbbf24';
+    }
+</script>
+
+</body>
+</html>
